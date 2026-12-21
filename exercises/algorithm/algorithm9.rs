@@ -2,7 +2,6 @@
 	heap
 	This question requires you to implement a binary heap function
 */
-// I AM NOT DONE
 
 use std::cmp::Ord;
 use std::default::Default;
@@ -37,7 +36,18 @@ where
     }
 
     pub fn add(&mut self, value: T) {
-        //TODO
+        self.items.push(value);
+        self.count += 1;
+        let mut curr = self.count;
+		while curr > 1 {
+			if (self.comparator)(&self.items[curr], &self.items[self.parent_idx(curr)]) {
+				let parent = self.parent_idx(curr);
+                self.items.swap(curr, parent);
+                curr = parent;
+			} else {
+				break;
+			}
+		}
     }
 
     fn parent_idx(&self, idx: usize) -> usize {
@@ -57,8 +67,17 @@ where
     }
 
     fn smallest_child_idx(&self, idx: usize) -> usize {
-        //TODO
-		0
+        if self.right_child_idx(idx) <= self.count {
+			if (self.comparator)(&self.items[self.left_child_idx(idx)], &self.items[self.right_child_idx(idx)]) {
+				self.left_child_idx(idx)
+			} else {
+				self.right_child_idx(idx)
+			}
+		} else if self.left_child_idx(idx) <= self.count {
+			self.left_child_idx(idx)
+		} else {
+			0
+		}
     }
 }
 
@@ -84,7 +103,22 @@ where
     type Item = T;
 
     fn next(&mut self) -> Option<T> {
-        //TODO
+        if self.count > 0 {
+            self.items.swap(1, self.count);
+			let root = self.items.pop().unwrap();
+			self.count -= 1;
+			let mut curr = 1;
+			while self.children_present(curr) {
+				let smallest_child = self.smallest_child_idx(curr);
+				if (self.comparator)(&self.items[smallest_child], &self.items[curr]) {
+					self.items.swap(curr, smallest_child);
+					curr = smallest_child;
+				} else {
+					break;
+				}
+			}
+			return Some(root);
+		}
 		None
     }
 }

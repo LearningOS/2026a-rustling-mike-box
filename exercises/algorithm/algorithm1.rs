@@ -2,7 +2,6 @@
 	single linked list merge
 	This problem requires you to merge two ordered singly linked lists into one ordered singly linked list
 */
-// I AM NOT DONE
 
 use std::fmt::{self, Display, Formatter};
 use std::ptr::NonNull;
@@ -70,13 +69,38 @@ impl<T> LinkedList<T> {
         }
     }
 	pub fn merge(list_a:LinkedList<T>,list_b:LinkedList<T>) -> Self
+    where
+        T: Ord + Copy,
 	{
-		//TODO
-		Self {
-            length: 0,
-            start: None,
-            end: None,
+		let mut ret = Self::new();
+        let mut a = list_a.start;
+        let mut b = list_b.start;
+
+        loop {
+            match (a, b) {
+                (None, None) => break,
+				(Some(pa), Some(pb)) => {
+                    let va = unsafe{{(*pa.as_ptr()).val}};
+                    let vb = unsafe{{(*pb.as_ptr()).val}};
+                    if va <= vb {
+                        ret.add(va);
+                        a = unsafe{{(*pa.as_ptr()).next}};
+                    } else {
+                        ret.add(vb);
+                        b = unsafe{{(*pb.as_ptr()).next}};
+                    }
+                },
+                (None, Some(pb)) => {
+                    ret.add(unsafe{{(*pb.as_ptr()).val}});
+					b = unsafe{{(*pb.as_ptr()).next}};
+                },
+                (Some(pa), None) => {
+                    ret.add(unsafe{{(*pa.as_ptr()).val}});
+                    a = unsafe{{(*pa.as_ptr()).next}};
+                },
+            }
         }
+        ret
 	}
 }
 
